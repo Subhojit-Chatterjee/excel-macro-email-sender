@@ -1,0 +1,58 @@
+Sub SendDuePaymentEmails()
+
+    Dim OutlookApp As Object
+    Dim OutlookMail As Object
+    Dim ws As Worksheet
+    Dim lastRow As Integer
+    Dim i As Integer
+    Dim clientEmail As String
+    Dim amountDue As String
+    Dim userName As String
+    Dim emailBody As String
+
+    ' Set worksheet
+    Set ws = ThisWorkbook.Sheets("Sheet1")
+
+    ' Find last row in column A
+    lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
+
+    ' Open Outlook
+    Set OutlookApp = CreateObject("Outlook.Application")
+
+    ' Loop through each client
+    For i = 2 To lastRow
+
+        clientEmail = ws.Cells(i, 1).Value
+        amountDue = ws.Cells(i, 2).Value
+        userName = ws.Cells(i, 3).Value
+
+        ' Create email body
+        emailBody = "Dear " & userName & "," & vbNewLine & vbNewLine & _
+                    "We hope you are doing well." & vbNewLine & vbNewLine & _
+                    "This is a friendly reminder that your payment of ?" & amountDue & _
+                    " is pending for the month of April." & vbNewLine & _
+                    "Kindly complete the payment at your earliest convenience and send us the payment details on this email ID for confirmation." & vbNewLine & vbNewLine & _
+                    "If you have already made the payment, please ignore this reminder." & vbNewLine & vbNewLine & _
+                    "Sincerely," & vbNewLine & _
+                    "Ronald's Dairy"
+
+        ' Create and send email
+        Set OutlookMail = OutlookApp.CreateItem(0)
+
+        With OutlookMail
+            .To = clientEmail
+            .Subject = "Ronald's Dairy products invoice"
+            .Body = emailBody
+            .Send   ' Change to .Display if you want to review before sending
+        End With
+
+        Set OutlookMail = Nothing
+
+    Next i
+
+    Set OutlookApp = Nothing
+
+    MsgBox "Payment reminder emails sent successfully!", vbInformation
+
+End Sub
+
